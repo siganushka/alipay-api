@@ -70,6 +70,18 @@ qZmgD4svzyYKUHe7xbgpR/87+GHuH/nJhGS7tf/6/Z0Z',
         static::assertStringEndsWith('-----END RSA PRIVATE KEY-----', $configuration['app_private_key']);
     }
 
+    public function testKeysAsFullPemString(): void
+    {
+        $configuration = static::create([
+            'appid' => 'test_appid',
+            'alipay_public_key' => file_get_contents(static::PUBLIC_KEY),
+            'app_private_key' => file_get_contents(static::PRIVATE_KEY),
+        ]);
+
+        static::assertStringStartsWith('-----BEGIN PUBLIC KEY-----', $configuration['alipay_public_key']);
+        static::assertStringStartsWith('-----BEGIN RSA PRIVATE KEY-----', $configuration['app_private_key']);
+    }
+
     public function testAppidInvalidOptionsException(): void
     {
         $this->expectException(InvalidOptionsException::class);

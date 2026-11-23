@@ -55,6 +55,18 @@ class SignatureUtilsTest extends TestCase
         static::assertTrue($this->signatureUtils->verify($signature, $data, $options));
     }
 
+    public function testVerifyInvalidSignature(): void
+    {
+        $options = [
+            'alipay_public_key' => ConfigurationTest::PUBLIC_KEY,
+            'app_private_key' => ConfigurationTest::PRIVATE_KEY,
+        ];
+
+        $signature = $this->signatureUtils->generate(['foo' => 'hello'], $options);
+
+        static::assertFalse($this->signatureUtils->verify($signature, ['foo' => 'world'], $options));
+    }
+
     public function testPublicKeyMissingOptionsException(): void
     {
         $this->expectException(MissingOptionsException::class);

@@ -10,6 +10,7 @@ use Siganushka\ApiFactory\Alipay\SignatureUtils;
 use Siganushka\ApiFactory\Exception\ParseResponseException;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
+use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 use Symfony\Component\OptionsResolver\Exception\MissingOptionsException;
 
 class QueryTest extends TestCase
@@ -198,6 +199,38 @@ class QueryTest extends TestCase
         $client = new MockHttpClient($mockResponse);
 
         (new Query($client))->send($options);
+    }
+
+    public function testSendWithEmptyResponseParseResponseException(): void
+    {
+        $this->expectException(ParseResponseException::class);
+        $this->expectExceptionMessage('error (00000)');
+
+        $options = [
+            'appid' => 'test_appid',
+            'alipay_public_key' => ConfigurationTest::PUBLIC_KEY,
+            'app_private_key' => ConfigurationTest::PRIVATE_KEY,
+            'trade_no' => 'test_trade_no',
+        ];
+
+        $body = json_encode([], \JSON_THROW_ON_ERROR);
+        $client = new MockHttpClient(new MockResponse($body));
+
+        (new Query($client))->send($options);
+    }
+
+    public function testAppAuthTokenInvalidOptionsException(): void
+    {
+        $this->expectException(InvalidOptionsException::class);
+        $this->expectExceptionMessage('The option "app_auth_token" with value 123 is expected to be of type "null" or "string"');
+
+        $this->request->build([
+            'appid' => 'test_appid',
+            'alipay_public_key' => ConfigurationTest::PUBLIC_KEY,
+            'app_private_key' => ConfigurationTest::PRIVATE_KEY,
+            'trade_no' => 'test_trade_no',
+            'app_auth_token' => 123,
+        ]);
     }
 
     public function testAppidMissingOptionsException(): void
